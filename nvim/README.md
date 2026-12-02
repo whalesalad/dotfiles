@@ -138,6 +138,18 @@ language support is added later.
 There are no language servers configured yet. Missing code-aware completion
 or diagnostics is expected, not a broken installation.
 
+## Syntax colors
+
+Whalesalad highlighting starts automatically for any installed Tree-sitter
+language. Clojure, Python, JavaScript/JSX, TypeScript/TSX, Markdown, and Go
+parsers are installed at startup. Opening another supported source file installs
+its missing parser in the background and enables highlighting when it is ready.
+
+Unknown file types and failed installations retain ordinary Vim syntax
+highlighting where available. A failed install is attempted only once per
+language per editor session; use `:TSLog` for details and `:TSInstall <language>`
+to retry, then reopen the buffer. No language server is needed for syntax colors.
+
 ## Rich Markdown
 
 Markdown is rendered directly inside Neovim. Headings, code blocks, bullets,
@@ -146,8 +158,9 @@ checkboxes, and pipe tables receive a richer presentation using the
 
 Label fenced code blocks with their language (for example, start a Python
 block with three backticks followed by `python`) to use the theme's syntax
-colors. Python's Tree-sitter parser is installed automatically. For another
-language, run `:TSInstall <language>` once and reopen the Markdown file.
+colors. The languages listed above work in fences too. For other fenced languages,
+open a source file in that language or run `:TSInstall <language>` once, then
+reopen the Markdown file.
 
 - Normal mode shows the rendered document.
 - Insert mode reveals the source around the cursor so it remains editable.
@@ -215,7 +228,7 @@ useful escape hatch when a custom key is forgotten.
 | Completion | Blink | `lua/whalesalad/plugins.lua` |
 | Git gutter marks | Gitsigns | `lua/whalesalad/plugins.lua` |
 | Rich Markdown | render-markdown | `lua/whalesalad/plugins.lua` |
-| Python syntax colors inside Markdown fences | nvim-treesitter and Whalesalad | `lua/whalesalad/plugins.lua` |
+| Syntax colors and automatic language parsers | nvim-treesitter and Whalesalad | `lua/whalesalad/highlighting.lua` |
 | Shortcut reminders | WhichKey | `lua/whalesalad/plugins.lua` |
 | Mac-style entry points | Toshy, tmux extended keys, and Neovim mappings | `lua/whalesalad/keymaps.lua` |
 | Visual design | Local `whalesalad` colorscheme ported from Zed | `colors/whalesalad.lua` |
@@ -256,6 +269,7 @@ For adding, removing, pinning, or rolling back plugins, see
 | Desktop clipboard fails | Run `:checkhealth vim.provider`; confirm `wl-copy` is installed |
 | Markdown looks raw | Confirm the filetype with `:set filetype?`, then run `:RenderMarkdown enable` |
 | A fenced code block has only one color | Add its language tag and install its parser with `:TSInstall <language>`, then reopen the file |
+| Theme colors look different inside tmux | Reload `~/.tmux.conf`; detach and reattach if `tmux display-message -p '#{client_termfeatures}'` still lacks `RGB` |
 | A plugin behaves strangely | Run `:checkhealth`, then `:messages` |
 | Configuration will not start | Run `nvim --clean` to open Neovim without this config |
 

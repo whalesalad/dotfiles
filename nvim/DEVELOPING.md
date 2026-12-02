@@ -32,6 +32,7 @@ nvim/
 ├── lua/whalesalad/
 │   ├── options.lua                  built-in Neovim behavior
 │   ├── plugins.lua                  package specs and plugin configuration
+│   ├── highlighting.lua             parser installation and syntax highlighting
 │   ├── pickers.lua                  project-scoped Telescope entry points
 │   └── keymaps.lua                  user-facing key bindings
 ├── nvim-pack-lock.json              exact plugin revisions
@@ -65,7 +66,7 @@ repository paths are preferred in documentation and commits.
 
 ## Dependency management
 
-The configuration automates plugin and declared language-parser installation.
+The configuration automates plugin and language-parser installation.
 Installing Neovim itself and its external tools still requires machine setup.
 Updating dotfiles or plugins does not upgrade the Neovim executable.
 
@@ -73,7 +74,7 @@ Updating dotfiles or plugins does not upgrade the Neovim executable.
 | --- | --- | --- |
 | Neovim executable | Machine installation; version must meet the requirements below | Installed and upgraded separately; Lucifer currently uses a manual installation in `/usr/local` |
 | Editor plugins | Built-in `vim.pack`; specs in `lua/whalesalad/plugins.lua`, exact Git revisions in `nvim-pack-lock.json` | Missing plugins install at startup; `:PackUpdate` reviews explicit updates |
-| Language parsers and highlighting queries | `nvim-treesitter`; required languages in its `install` list in `plugins.lua` | Missing declared languages install automatically; `:TSUpdate` synchronizes installed parsers with the revisions selected by the plugin |
+| Language parsers and highlighting queries | `nvim-treesitter`; `highlighting.lua` manages defaults and on-demand installation | Common parsers install at startup; other supported source languages install when opened; `:TSUpdate` synchronizes installed parsers with the revisions selected by the plugin |
 | External tools | System packages or a separate tool installation | Git, ripgrep, clipboard tools, C compiler, curl, tar, and Tree-sitter CLI are provisioned separately |
 
 The plugin lockfile belongs in Git. It also pins the `nvim-treesitter` version
@@ -88,12 +89,19 @@ plugins and [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter
 for parsers and queries. A distribution would still depend on a compatible
 Neovim executable and external tools.
 
-For a language that should be available on every machine, add it to the
-`nvim-treesitter` install list in `plugins.lua` and commit that change. For a
-local addition, use `:TSInstall <language>` and reopen the document after
-installation finishes. That command alone does not record the language in
-dotfiles. Python is currently the only language explicitly declared; Neovim
-also ships a small set of parsers, including Markdown and Lua.
+`highlighting.lua` installs Clojure, Python, JavaScript, TypeScript, TSX,
+Markdown, Markdown-inline, and Go at startup. Add to its `defaults` list when
+a parser should be ready everywhere, including for Markdown fences before
+opening a source file. Otherwise, opening a supported filetype installs its
+parser on demand. Neovim's language mapping handles aliases such as JSX and TSX.
+
+The `FileType` and `BufWinEnter` callbacks start highlighting for any installed
+parser with highlight queries, including parsers bundled with Neovim. Special
+plugin buffers are excluded. Installation finishes asynchronously and retries
+highlighting in all loaded source buffers. Unsupported languages and missing
+parsers retain Vim syntax. Failed installations are not retried automatically
+in the same editor session; inspect `:TSLog`, run `:TSInstall <language>`, and
+reopen the buffer to retry explicitly.
 
 There is no complete machine bootstrap for this stack yet. The remaining
 automation gap is checking and provisioning compatible Neovim and external
@@ -140,7 +148,7 @@ An active Neovim pane should report an extended mode such as `Ext 2`.
 | `bufferline.nvim` | GUI-like open-buffer tabs |
 | `nvim-tree.lua` | Project-rooted sidebar |
 | `mini.icons` | Icons for Markdown and compatible plugins |
-| `nvim-treesitter` | Language parsers and queries for syntax colors in fenced code |
+| `nvim-treesitter` | Language parsers and queries for source files and fenced code |
 | `render-markdown.nvim` | In-editor Markdown presentation and tables |
 | `blink.cmp` | Buffer, path, snippet, and future LSP completion |
 
@@ -312,6 +320,12 @@ translucent backgrounds into opaque colors while preserving its dark ink-blue
 base, cyan cursor, blue variables, red keywords, green strings, and gold
 functions.
 
+Neovim enables `termguicolors`, and the shared tmux config declares RGB support
+for `xterm-256color` clients used by WezTerm and Mosh 1.4. Without that declaration,
+tmux can reduce the theme to 256 colors. After reloading tmux, check
+`tmux display-message -p '#{client_termfeatures}'` from the affected client;
+detach and reattach if `RGB` is still absent.
+
 When changing the theme:
 
 1. Update the base palette table.
@@ -330,11 +344,11 @@ Inspect any highlight under the cursor with:
 
 ## Markdown maintenance
 
-`render-markdown.nvim` uses the system Markdown and Markdown-inline
-Tree-sitter parsers. `nvim-treesitter` installs Python's parser and highlight
-queries so language-tagged fences use the Whalesalad syntax colors. Add
-languages to its `install` list in `plugins.lua` to include them on every
-machine, or run `:TSInstall <language>` for a local addition. Follow
+`render-markdown.nvim` uses Markdown and Markdown-inline Tree-sitter parsers.
+The default parsers in `highlighting.lua` also supply syntax colors for
+language-tagged fences. Other fenced languages need their parser installed by
+opening a source file or running `:TSInstall <language>`, then reopening Markdown.
+Add languages to `defaults` to make their fences work on every machine. Follow
 [Updating plugins](#updating-plugins) when updating the parser manager. HTML,
 LaTeX, and YAML rendering are disabled because their parsers are not part of
 the current scope.

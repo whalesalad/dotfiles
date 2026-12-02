@@ -14,14 +14,14 @@ The shared `tmux.conf` loads `tmux/hosts/lucifer.conf` last. These lines in that
 
 ```tmux
 set -s set-clipboard on
-set -s terminal-overrides 'xterm-256color:Ms=\E]52;%p1%.0sc;%p2%s\7'
+set -as terminal-overrides ',xterm-256color:Ms=\E]52;%p1%.0sc;%p2%s\7'
 ```
 
 `set-clipboard on` lets tmux send its own copies to the outside terminal and lets applications inside tmux, including a TUI's `/copy`, request a clipboard write. The previous default, `external`, sent tmux's own copies but did not accept clipboard writes from applications inside tmux. This also means any process able to write to a tmux pane can set the local clipboard; see the [tmux clipboard guide](https://github.com/tmux/tmux/wiki/Clipboard).
 
 `Ms` is tmux's terminal clipboard capability. Mosh 1.4's server recognizes `OSC 52;c;<base64>`, with the explicit `c` selector, while tmux's usual capability can emit an empty selector. The override consumes tmux's first parameter with `%p1%.0s`, supplies `c`, and writes the base64 payload from `%p2%s`. Consuming the parameter matters: dropping `%p1` entirely can make the capability fail to expand. The rule matches `xterm-256color`, the terminal type observed on the Lucifer Mosh session. SSH clients using that terminal type also send the clipboard selection explicitly. See [Mosh's OSC 52 parser](https://github.com/mobile-shell/mosh/blob/mosh-1.4.0/src/terminal/terminalfunctions.cc) and the [Mosh/tmux clipboard discussion](https://github.com/mobile-shell/mosh/pull/1054).
 
-The host file uses `set` rather than append, so reloading it does not duplicate terminal overrides. It replaces Lucifer's currently empty `terminal-overrides` value. If other overrides are added later, merge this rule with them. The host file also appends to `status-right`, so repeatedly sourcing the whole file can duplicate status text. For an existing tmux server, apply only the two clipboard commands above; new tmux clients then pick up the capability. Existing attached clients may need to detach and reattach. No tmux server restart is required.
+The host file appends the clipboard rule so it preserves other terminal overrides. RGB support is declared separately through `terminal-features` in the shared configuration. Reload the shared `~/.tmux.conf` rather than repeatedly sourcing the host file alone, since the host file also appends to `status-right`. For an existing tmux server, applying only the two clipboard commands above is sufficient for new clients to pick up the capability. Existing attached clients may need to detach and reattach. No tmux server restart is required.
 
 ## Tests performed on October 23, 2026
 

@@ -20,9 +20,7 @@ vim.pack.add({
   },
 }, { confirm = false })
 
--- Fenced Python uses the same theme captures as Python source files. The
--- parser manager also supplies language queries; installed parsers are skipped.
-require('nvim-treesitter').install { 'python' }
+require('whalesalad.highlighting').setup()
 
 require('guess-indent').setup {}
 
