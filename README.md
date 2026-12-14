@@ -23,6 +23,7 @@ Machine setup runbooks:
 - [Voxtype push-to-talk dictation](docs/voxtype-push-to-talk-runbook.md)
 - [Clipboard copying from Lucifer through Mosh and tmux](docs/mosh-tmux-clipboard.md)
 - [viper system config (host-specific: SSSD offline login, hang diagnostics)](hosts/viper/README.md)
+- [Programming fonts: installation, trials, features, and rollback](docs/programming-fonts.md)
 
 ### Neovim
 
