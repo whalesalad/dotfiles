@@ -81,6 +81,19 @@ config.window_background_opacity = 0.90
 config.bold_brightens_ansi_colors = false
 config.notification_handling = "NeverShow"
 
+-- A terminal may include a prose delimiter in a detected URL. Keep balanced
+-- parentheses (including nested ones) and remove only a stray final close.
+wezterm.on("open-uri", function(_window, _pane, uri)
+    if uri:match("^https?://") and uri:sub(-1) == ")" then
+        local target = uri:sub(1, -2)
+        local unmatched = target:gsub("%b()", "")
+        if not unmatched:find("(", 1, true) then
+            wezterm.open_with(target)
+            return false
+        end
+    end
+end)
+
 -- Keep chrome out of the way until tabs are useful.
 config.enable_tab_bar = true
 config.hide_tab_bar_if_only_one_tab = true
