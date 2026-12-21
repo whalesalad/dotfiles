@@ -1,7 +1,7 @@
 # viper system config
 
 **Host-specific: only for `viper.mk3.dev`** (Framework Laptop 13 Pro, Intel Core
-Ultra Series 3 / Panther Lake, Fedora 44, KDE Plasma, FreeIPA domain login via
+Ultra Series 3 / Panther Lake, Fedora 45, KDE Plasma, FreeIPA domain login via
 SSSD in realm `QUAD5.NET`). Do not install these on other machines; the SSSD
 file in particular names the `quad5.net` domain and server.
 
@@ -108,5 +108,5 @@ drop-in above is the only SSSD change).
 
 ## Optional GNOME desktop
 
-See the [GNOME rollout checklist](gnome.md). It preserves KDE and existing Toshy;
-this rollout is planned and has not yet been verified on Viper.
+GNOME 51 is installed alongside KDE. See the [first-login checklist](gnome.md)
+for wallet, keyboard and display checks that still need a GNOME session.

@@ -1,0 +1,34 @@
+PROGRAMMING FONT SPECIMEN
+
+Ambiguity:    0 O o    1 I l | !    2 Z z    5 S s    8 B    rn m
+Alternates:   0000 aaaa ffff gggg    agf0    afghanistan    flag = 0
+Alphabet:    ABCDEFGHIJKLMNOPQRSTUVWXYZ
+             abcdefghijklmnopqrstuvwxyz 0123456789
+Punctuation: . , : ; ' " ` ! ? @ # $ % & * ~ ^ _ - + = / \ | ( ) [ ] { }
+
+Operators:   -> --> <-> => ==> == === != !== <= >= && || ?? :: :=
+             ++ -- ** // /* */ <!-- --> <| |> <=> >>> <<< ...
+
+const flagged = items.filter((item) => item.count !== 0);
+if (left <= right && flags[0] === "ready") return { ok: true };
+const path = "/home/michael/code/dotfiles";
+const regex = /^(foo|bar)\d{2,4}$/g;
+
+Alignment:
+| name           | count | value    |
+| flag           |     0 | 1,234.56 |
+| minimum        |    11 |    99.00 |
+| WWWWWW         |   888 |     0.01 |
+| iiiiii         |  1111 |    -1.00 |
+
+Box drawing:
+┌──────────────┬──────────────┐
+│ regular      │ bold         │
+├──────────────┼──────────────┤
+│ italic       │ bold italic  │
+└──────────────┴──────────────┘
+
+Blocks:      ░▒▓█ ▁▂▃▄▅▆▇█
+Symbols:     → ← ↑ ↓ ↔ ✓ ✗ ± × ÷ ≤ ≥ ≠ ∞ £ €
+Powerline:       
+Nerd icons:     

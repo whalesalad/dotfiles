@@ -1,8 +1,8 @@
 # Fedora GNOME alongside KDE
 
 Manual replay runbook, recorded 2026-11-06. Verified on Chewy with Fedora 44,
-GNOME 50.6, Plasma 6.8.2 and an existing Toshy installation. Viper replay is
-planned, not verified. GNOME is the working desktop; Niri remains a Chewy experiment.
+GNOME 50.6, Plasma 6.8.2 and an existing Toshy installation. [Viper](../hosts/viper/gnome.md) has GNOME 51 installed
+on Fedora 45 and still needs a login test. Niri remains a Chewy experiment.
 
 ## Packages and login manager
 
