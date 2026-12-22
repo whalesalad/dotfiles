@@ -16,6 +16,7 @@ git config core.hooksPath .githooks
 
 Machine setup runbooks:
 
+- [Inspect Linux updates and summarize advisories](docs/update-brief.md)
 - [Fedora GNOME alongside KDE](docs/fedora-gnome.md)
 - [Chewy desktop setup and Niri experiment](hosts/chewy/README.md)
 - [Viper GNOME rollout checklist](hosts/viper/gnome.md)

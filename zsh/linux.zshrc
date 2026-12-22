@@ -1,3 +1,4 @@
+alias update-brief="${0:a:h}/../bin/update-brief"
 export PATH="/home/michael/.local/bin:$PATH"
 
 # pyenv
