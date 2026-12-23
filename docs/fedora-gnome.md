@@ -95,20 +95,24 @@ future GNOME release without checking its installed schema.
 Observed failure: KDE stopped its workspace but left `graphical-session.target`
 active. GNOME's initializer aborted with "A graphical session is already running!".
 The desktop portal could keep that target needed through its Requisite dependency.
-A user drop-in makes KDE's stop explicitly propagate to the graphical target:
+The initial PropagatesStopTo workaround passed once but later collided with a
+portal verify-active job. The replacement runs a guarded cleanup service after
+Plasma becomes inactive, using a separate replace-mode stop transaction:
 
 ```sh
 cd ~/code/dotfiles
 install -Dm644 desktop/gnome/systemd/user/plasma-workspace.target.d/session-cleanup.conf \
   ~/.config/systemd/user/plasma-workspace.target.d/session-cleanup.conf
+install -Dm644 desktop/gnome/systemd/user/desktop-session-cleanup.service \
+  ~/.config/systemd/user/desktop-session-cleanup.service
 systemctl --user daemon-reload
-systemctl --user show plasma-workspace.target -p PropagatesStopTo
+systemctl --user show plasma-workspace.target -p OnSuccess
 ```
 
-This drop-in was verified on Chewy: the target stopped at logout and GNOME then
-started successfully. Review it as a local workaround on Viper; do not assume
-Viper has reproduced the same failure. Do not stop the target from inside a
-working desktop merely to test it: that ends the graphical session.
+On Chewy, the user journal confirmed that Plasma stopped, the cleanup service
+finished, and the graphical target stopped before GNOME started. The guard
+skipped cleanup when GNOME was already active. Review the workaround separately
+on Viper. Stopping the graphical target inside a working desktop ends the session.
 
 ## tmux and lingering
 
@@ -135,6 +139,18 @@ Chewy's existing server and descendants were migrated live into a transient
 unit or automatic setup for future servers. Neither method preserves processes
 across a reboot. See <https://www.freedesktop.org/software/systemd/man/latest/loginctl.html>.
 
+### Persistent local Zsh sessions
+
+Oh My Zsh loads [desktop-session.zsh](../zsh/desktop-session.zsh) from this
+repository's custom directory. To update an existing local shell, run
+`source ~/code/dotfiles/zsh/desktop-session.zsh`.
+
+The hook checks the systemd user environment before commands, at most once
+every five seconds per shell. It copies selected display and desktop variables
+and skips SSH sessions. It can select a GCR, ssh-agent or WezTerm socket under
+the runtime directory if the existing socket is unset or uses a recognized path.
+It leaves custom agent paths and credential-store selection alone.
+
 ## Verify and recover
 
 Save work, log out normally, select GNOME, and test display, Cmd-Space, Cmd-Tab,
@@ -148,10 +164,20 @@ journalctl --user -u toshy-config.service -n 40 --no-pager
 
 If desktop switching leaves Toshy using the previous desktop, first verify that
 `systemctl --user show-environment` has the CURRENT desktop and display values.
-Then restart its existing services. Do not import values from an old tmux shell;
-its environment may still describe the previous desktop. On Chewy an early
-startup race required refreshing activation environment from running Plasma and
-restarting services; the general Toshy startup-order race is not permanently fixed.
+Avoid importing values from an old tmux shell. On Chewy, the Toshy importer
+waits for the environment import to finish before restarting the bridges and
+keymapper. To install the override with the same Toshy service names, run
+
+```sh
+cd ~/code/dotfiles
+override=app-Toshy_Import_Vars@autostart.service.d/refresh.conf
+install -Dm644 "desktop/gnome/systemd/user/$override" "$HOME/.config/systemd/user/$override"
+systemctl --user daemon-reload
+```
+
+For Chewy's Niri setup, install the Mako drop-in in the
+[experiment runbook](../hosts/chewy/experimental/README.md). It prevents
+D-Bus from starting Mako under GNOME even when a Niri startup link exists.
 
 Old crash-report popups are not proof of new crashes: compare timestamps with
 `coredumpctl list`. Chewy had no new core dumps during the successful GNOME login.
@@ -160,9 +186,11 @@ The KDE-only tablet service was a separate failure, handled by Chewy's host drop
 No battery comparison has been measured. Improved battery life under GNOME is a
 user observation pending comparable workload/brightness measurements.
 
-Chromium can use the same profile but a different desktop keyring backend may
-affect encrypted cookies and saved logins. That possibility was not diagnosed;
-do not delete profiles, copy credential databases or weaken password storage.
+Changing Chromium's keyring backend can affect encrypted cookies and saved
+logins. Chewy uses [KDE Wallet across desktops](../hosts/chewy/desktop-wallet/README.md)
+on Fedora 45. The KDE-to-GNOME login test preserved the browser session.
+Keep this configuration host-specific. Avoid deleting profiles, copying
+credential databases or weakening password storage during troubleshooting.
 
 ## Rollback and public-repository boundary
 
