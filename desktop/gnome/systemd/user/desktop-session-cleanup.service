@@ -1,0 +1,9 @@
+[Unit]
+Description=Complete graphical-session cleanup after Plasma exits
+After=plasma-workspace.target
+
+[Service]
+Type=oneshot
+# Never tear down a replacement GNOME, Niri or Plasma desktop.
+ExecCondition=/bin/sh -c '! /usr/bin/systemctl --user --quiet is-active plasma-workspace.target gnome-session.target niri.service'
+ExecStart=/usr/bin/systemctl --user --no-block --job-mode=replace stop graphical-session.target
